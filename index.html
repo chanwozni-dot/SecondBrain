@@ -1,1 +1,108 @@
-__INDEX_HTML__
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecondBrain — Tu memoria personal, organizada con IA</title>
+  <meta name="description" content="SecondBrain organiza tus conocimientos, ideas, investigaciones y proyectos en una memoria consultable." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">🧠</span>
+        <div>
+          <strong>SecondBrain</strong>
+          <span class="logo-sub">Tu memoria personal</span>
+        </div>
+      </div>
+
+      <button id="newNoteBtn" class="primary new-note">
+        <span aria-hidden="true">＋</span> Nueva nota
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Tipos de nota"></nav>
+
+      <div class="side-block">
+        <h3 class="side-title">Etiquetas</h3>
+        <div class="tag-list" id="tagList"></div>
+      </div>
+
+      <div class="side-foot">
+        <span class="dot"></span> Datos guardados en tu navegador
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔎</span>
+          <input
+            id="search"
+            type="search"
+            placeholder="Pregunta a tu memoria: ¿qué sé sobre…?"
+            autocomplete="off"
+            aria-label="Buscar en tus notas"
+          />
+        </div>
+        <button id="newNoteBtnTop" class="primary new-top">＋ Nueva nota</button>
+      </div>
+
+      <section id="aiAnswer" class="ai-answer hidden" aria-live="polite"></section>
+
+      <div class="view-head">
+        <h2 id="viewTitle">Todas las notas</h2>
+        <span id="viewCount" class="view-count"></span>
+      </div>
+
+      <section id="notesGrid" class="grid" aria-live="polite"></section>
+      <section id="connections" class="connections hidden"></section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-card" id="noteForm" novalidate>
+      <div class="modal-head">
+        <h2 id="modalTitle">Nueva nota</h2>
+        <button type="button" class="x" data-close aria-label="Cerrar">✕</button>
+      </div>
+
+      <label class="field">
+        <span>Título</span>
+        <input id="fTitle" type="text" placeholder="Un título claro" required maxlength="120" />
+      </label>
+
+      <div class="field">
+        <span>Tipo</span>
+        <div id="typePicker" class="type-picker" role="group" aria-label="Tipo de nota"></div>
+      </div>
+
+      <label class="field">
+        <span>Contenido</span>
+        <textarea id="fContent" rows="7" placeholder="Escribe aquí tu idea, apunte, investigación o plan…" required></textarea>
+      </label>
+
+      <label class="field">
+        <span>Etiquetas (separadas por coma)</span>
+        <input id="fTags" type="text" placeholder="producto, ia, notas" />
+      </label>
+
+      <div class="ai-row">
+        <button type="button" class="ai-btn" id="aiSuggestBtn">✨ Analizar con IA</button>
+        <span class="ai-hint" id="aiHint">Sugiere tipo y etiquetas a partir del texto.</span>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="danger-btn hidden" id="deleteNoteBtn">Eliminar</button>
+        <div class="spacer"></div>
+        <button type="button" class="ghost-btn" data-close>Cancelar</button>
+        <button type="submit" class="primary">Guardar nota</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
