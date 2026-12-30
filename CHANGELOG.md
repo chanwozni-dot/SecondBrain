@@ -4,6 +4,15 @@ Todos los cambios importantes de SecondBrain se anotan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 Las versiones usan [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.1] - 2026-12-30
+
+### Cambiado
+
+- El código se dividió en módulos dentro de `js/`: datos, utilidades,
+  almacenamiento, búsqueda, relaciones, vistas y eventos.
+- `index.html` ahora carga los módulos en orden.
+- La verificación revisa todos los módulos y su orden de carga.
+
 ## [1.0.0] - 2026-12-30
 
 ### Añadido

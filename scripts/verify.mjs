@@ -1,8 +1,8 @@
 // Verificación básica del proyecto SecondBrain.
-// Revisa archivos requeridos, sintaxis de app.js y referencias del HTML.
-// Uso: node scripts/verify.mjs
+// Revisa archivos requeridos, sintaxis de los módulos JS y
+// referencias del HTML. Uso: node scripts/verify.mjs
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
@@ -19,10 +19,20 @@ function ok(msg) {
   console.log("✓ " + msg);
 }
 
+const jsFiles = [
+  "js/data.js",
+  "js/utils.js",
+  "js/store.js",
+  "js/search.js",
+  "js/relations.js",
+  "js/views.js",
+  "js/main.js",
+];
+
 const requiredFiles = [
   "index.html",
   "styles.css",
-  "app.js",
+  ...jsFiles,
   "README.md",
   "LICENSE",
   "CHANGELOG.md",
@@ -45,20 +55,33 @@ const read = (file) => {
 };
 
 const html = read("index.html");
-const js = read("app.js");
-const css = read("styles.css");
 
-// Sintaxis de app.js
-if (js) {
+// Cada módulo JS debe tener sintaxis válida y no puede quedar el viejo app.js.
+for (const file of jsFiles) {
+  const code = read(file);
+  if (!code) continue;
   try {
-    new vm.Script(js, { filename: "app.js" });
-    ok("app.js tiene sintaxis válida");
+    new vm.Script(code, { filename: file });
+    ok(file + " tiene sintaxis válida");
   } catch (e) {
-    fail("Error de sintaxis en app.js: " + e.message);
+    fail("Error de sintaxis en " + file + ": " + e.message);
   }
 }
 
-// Referencias a archivos locales desde index.html
+if (existsSync(join(root, "app.js"))) {
+  fail("app.js fue dividido en js/*.js; no debe existir el archivo viejo");
+}
+
+if (existsSync(join(root, "js"))) {
+  const enDisco = readdirSync(join(root, "js"))
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => "js/" + f);
+  for (const f of enDisco) {
+    if (!jsFiles.includes(f)) fail("Módulo JS no registrado en scripts/verify.mjs: " + f);
+  }
+}
+
+// Todos los módulos deben venir en el HTML en el orden correcto.
 if (html) {
   const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)]
     .map((m) => m[1])
@@ -69,26 +92,49 @@ if (html) {
     else fail("index.html referencia un archivo que no existe: " + ref);
   }
 
+  const scriptOrder = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => m[1]);
+  const expected = jsFiles.join("|");
+  if (scriptOrder.join("|") !== expected) {
+    fail(
+      "index.html debe cargar los scripts en este orden: " +
+        jsFiles.join(", ") +
+        " (encontrado: " +
+        scriptOrder.join(", ") +
+        ")"
+    );
+  }
+
   if (!html.includes('lang="es"')) fail('index.html debe tener lang="es"');
 
-  // Cada id que usa app.js debe existir en index.html.
-  const usedIds = [...js.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]);
+  // Cada id que usan los módulos debe existir en index.html.
+  const allJs = jsFiles.map(read).join("\n");
+  const usedIds = [...allJs.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]);
   const htmlIds = new Set(
     [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
   );
   for (const id of [...new Set(usedIds)]) {
     if (htmlIds.has(id)) ok("index.html tiene el id " + id);
-    else fail("app.js usa el id inexistente " + id);
+    else fail("Los módulos usan el id inexistente " + id);
   }
 }
 
-// Restos de funciones de inteligencia artificial que no deben volver
-const forbidden = ["Analizar con IA", "aiAnswer", "aiSuggestBtn", "suggestMeta", "buildAnswer"];
-for (const word of forbidden) {
-  if (html.includes(word) || js.includes(word)) {
-    fail("El proyecto no debe incluir funciones de IA: " + word);
+// Restos de funciones de inteligencia artificial que no deben volver.
+const forbidden = [
+  "Analizar con IA",
+  "aiAnswer",
+  "aiSuggestBtn",
+  "suggestMeta",
+  "buildAnswer",
+];
+if (html) {
+  const allSource = html + "\n" + jsFiles.map(read).join("\n");
+  for (const word of forbidden) {
+    if (allSource.includes(word)) {
+      fail("El proyecto no debe incluir funciones de IA: " + word);
+    }
   }
 }
+
 if (errors.length === 0) {
   console.log("\nTodo correcto: " + requiredFiles.length + " archivos revisados.");
 } else {

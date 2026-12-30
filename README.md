@@ -36,7 +36,13 @@ La app arranca con 5 notas de ejemplo. Puedes editarlas o borrarlas y crear las 
 ```
 index.html                 Interfaz: barra lateral, búsqueda, notas y editor
 styles.css                 Tema oscuro adaptable a móvil
-app.js                     Almacenamiento, búsqueda, relaciones y lógica de la interfaz
+js/data.js                 Tipos de nota, clave de guardado y notas de ejemplo
+js/utils.js                Texto seguro, palabras, fechas e identificadores
+js/store.js                Guardado en localStorage y estado de la interfaz
+js/search.js               Búsqueda por relevancia y resaltado
+js/relations.js            Cálculo de notas relacionadas
+js/views.js                Dibujo de la barra lateral, las notas y las relaciones
+js/main.js                 Editor de notas, eventos e inicio de la app
 package.json               Nombre, versión y órdenes del proyecto
 scripts/verify.mjs         Verificación automática del proyecto
 .github/workflows/ci.yml   Revisión automática en GitHub Actions
@@ -54,7 +60,7 @@ El proyecto no tiene dependencias externas. Para revisarlo antes de enviar cambi
 npm test
 ```
 
-La revisión comprueba que existan los archivos necesarios, que `app.js` tenga sintaxis válida, que el HTML referencie archivos reales y que no vuelvan las funciones de IA.
+La revisión comprueba que existan los archivos necesarios, que cada módulo de `js/` tenga sintaxis válida, que el HTML cargue los módulos en orden, que use archivos e ids reales y que no vuelvan las funciones de IA.
 
 ## Más documentación
 
