@@ -2,8 +2,9 @@
   "use strict";
 
   // ---------------------------------------------------------------
-  // SecondBrain: memoria personal con búsqueda y organización locales.
-  // No usa servidor ni claves: todo se guarda en el navegador.
+  // SecondBrain: organizador personal de todo (notas, ideas,
+  // investigaciones y proyectos). Sin servidor ni claves:
+  // todo se guarda en el navegador.
   // ---------------------------------------------------------------
 
   const TYPES = {
@@ -53,18 +54,18 @@
       title: "Lanzar SecondBrain este trimestre",
       type: "proyecto",
       content:
-        "Objetivo: publicar la primera versión de SecondBrain. Plan: definir la búsqueda inteligente, probar con diez personas y abrir el repositorio en GitHub. Tareas: interfaz, guardado local, etiquetas automáticas y conexiones entre notas. Meta: demo pública en tres semanas.",
-      tags: ["producto", "lanzamiento", "ia"],
+        "Objetivo: publicar la primera versión de SecondBrain. Plan: definir la búsqueda, probar con diez personas y abrir el repositorio en GitHub. Tareas: interfaz, guardado local, etiquetas y notas relacionadas. Meta: demo pública en tres semanas.",
+      tags: ["producto", "lanzamiento"],
       createdAt: NOW - 2 * DAY,
       updatedAt: NOW - 1 * DAY,
     },
     {
       id: "seed-5",
-      title: "Notas con conexiones automáticas",
+      title: "Notas relacionadas por temas en común",
       type: "idea",
       content:
-        "Si cada nota tiene etiquetas y texto, la app puede calcular qué tan parecidas son dos notas y sugerir conexiones. Al preguntar algo, buscaría las notas más relevantes y respondería con frases sacadas de ellas. Es una memoria consultable sin depender de la nube.",
-      tags: ["producto", "ia", "notas"],
+        "Si cada nota tiene etiquetas y texto, la app puede mostrar qué notas comparten temas y sugerir lecturas relacionadas. Todo funciona en el navegador, sin nube y sin cuenta.",
+      tags: ["producto", "notas"],
       createdAt: NOW - 1 * DAY,
       updatedAt: NOW - 1 * DAY,
     },
@@ -167,7 +168,7 @@
     mode: "notes", // 'notes' | 'connections'
   };
 
-  // ---------- Búsqueda inteligente (TF-IDF + coincidencia) ----------
+  // ---------- Búsqueda por relevancia ----------
   function scoreNote(note, qTerms, qNorm, idf) {
     const title = tokenize(note.title);
     const tags = tokenize((note.tags || []).join(" "));
@@ -266,7 +267,6 @@
         .join("|");
       if (pattern) {
         const re = new RegExp("(" + pattern + ")", "gi");
-        // Normalizamos solo para encontrar; resaltamos palabras completas simples.
         const safe = escapeHtml(out);
         try {
           out = safe.replace(re, "<mark>$1</mark>");
@@ -278,71 +278,7 @@
     return out;
   }
 
-  function buildAnswer(query, results) {
-    if (!results.length) {
-      return (
-        '<h3>✨ Respuesta de tu memoria</h3>' +
-        "<p class=\"lede\">No encontré notas relacionadas con <strong>" +
-        escapeHtml(query) +
-        "</strong>. Prueba con otras palabras o crea una nota nueva.</p>"
-      );
-    }
-
-    const top = results.slice(0, 3);
-    let html =
-      '<h3>✨ Respuesta de tu memoria</h3><p class="lede">Esto es lo más relevante que tienes sobre <strong>' +
-      escapeHtml(query) +
-      "</strong>:</p><ul>";
-
-    for (const r of top) {
-      const snippet = bestSnippet(r.note, r.matched, false);
-      html +=
-        "<li>" +
-        escapeHtml(snippet) +
-        '<span class="source">Fuente: <button type="button" data-open="' +
-        escapeHtml(r.note.id) +
-        '">' +
-        escapeHtml(r.note.title) +
-        "</button></span></li>";
-    }
-    html += "</ul>";
-    return html;
-  }
-
-  // ---------- Organización automática (IA local) ----------
-  function suggestMeta(text) {
-    const toks = tokenize(text);
-    const freq = new Map();
-    toks.forEach((w) => {
-      if (w.length < 4) return;
-      freq.set(w, (freq.get(w) || 0) + 1);
-    });
-    const tags = [...freq.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .slice(0, 4)
-      .map(([w]) => w);
-
-    const lower = " " + normalize(text) + " ";
-    const rules = {
-      idea: ["idea", "ocurrencia", "podriamos", "imagina", "concepto", "brainstorm", "invento"],
-      investigacion: ["investigar", "investigacion", "estudio", "hipotesis", "fuente", "fuentes", "datos", "encuesta", "analisis", "buscar"],
-      proyecto: ["proyecto", "lanzar", "plan", "objetivo", "tarea", "tareas", "meta", "roadmap", "plazo", "publicar", "equipo"],
-      conocimiento: ["aprender", "teoria", "definicion", "como funciona", "guia", "apunte", "resumen", "explica", "memoria", "principio"],
-    };
-
-    const scores = {};
-    for (const [type, words] of Object.entries(rules)) {
-      scores[type] = words.reduce(
-        (acc, w) => acc + (lower.includes(" " + w + " ") || lower.includes(w) ? 1 : 0),
-        0
-      );
-    }
-    const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-    const type = best && best[1] > 0 ? best[0] : "conocimiento";
-    return { type, tags };
-  }
-
-  // ---------- Conexiones entre notas ----------
+  // ---------- Notas relacionadas (temas en común) ----------
   function computeConnections() {
     const docs = notes.map((n) => {
       const title = tokenize(n.title);
@@ -401,7 +337,6 @@
   const tagListEl = $("tagList");
   const gridEl = $("notesGrid");
   const connEl = $("connections");
-  const aiAnswerEl = $("aiAnswer");
   const viewTitleEl = $("viewTitle");
   const viewCountEl = $("viewCount");
   const searchEl = $("search");
@@ -410,7 +345,7 @@
     const total = notes.length;
     const items = [
       { key: "all", icon: "🗂️", label: "Todas las notas", count: total },
-      { key: "connections", icon: "🔗", label: "Conexiones", count: null },
+      { key: "connections", icon: "🔗", label: "Relacionadas", count: null },
       ...Object.entries(TYPES).map(([key, t]) => ({
         key,
         icon: t.icon,
@@ -510,11 +445,7 @@
       results.forEach((r) => matchedMap.set(r.note.id, r.matched));
       title = 'Resultados para "' + state.query + '"';
       showHighlight = true;
-      aiAnswerEl.innerHTML = buildAnswer(state.query, results);
-      aiAnswerEl.classList.toggle("hidden", !state.query.trim());
     } else {
-      aiAnswerEl.classList.add("hidden");
-      aiAnswerEl.innerHTML = "";
       list = notes;
       if (state.tag) {
         list = list.filter((n) => (n.tags || []).includes(state.tag));
@@ -541,10 +472,10 @@
 
     if (!list.length) {
       gridEl.innerHTML =
-        '<div class="empty"><span class="big">🧠</span>' +
+        '<div class="empty"><span class="big">🗂️</span>' +
         (state.query
           ? "No encontré notas con esas palabras. Prueba con otras o crea una nota nueva."
-          : "No hay notas aquí todavía. Crea tu primera nota para empezar a construir tu memoria.") +
+          : "No hay notas aquí todavía. Crea tu primera nota para empezar a organizar todo.") +
         "</div>";
       return;
     }
@@ -555,18 +486,17 @@
   }
 
   function renderConnectionsView() {
-    aiAnswerEl.classList.add("hidden");
     gridEl.classList.add("hidden");
     connEl.classList.remove("hidden");
 
     const pairs = computeConnections();
-    viewTitleEl.textContent = "🔗 Conexiones entre notas";
+    viewTitleEl.textContent = "🔗 Notas relacionadas";
     viewCountEl.textContent =
-      pairs.length === 1 ? "1 conexión" : pairs.length + " conexiones";
+      pairs.length === 1 ? "1 relación" : pairs.length + " relaciones";
 
     if (!pairs.length) {
       connEl.innerHTML =
-        '<div class="empty"><span class="big">🔗</span>Necesitas al menos dos notas con temas en común para ver conexiones.</div>';
+        '<div class="empty"><span class="big">🔗</span>Necesitas al menos dos notas con temas en común para ver relaciones.</div>';
       return;
     }
 
@@ -591,11 +521,11 @@
           '<div class="conn-bar"><span style="width:' +
           pct +
           '%"></span></div>' +
-          '<div class="conn-meta">Similitud ' +
-          pct +
-          "% · Temas en común: " +
+          '<div class="conn-meta">Temas en común: ' +
           (shared || "—") +
-          "</div></div>"
+          " · Parecido " +
+          pct +
+          "%</div></div>"
         );
       })
       .join("");
@@ -614,7 +544,6 @@
   const fContent = $("fContent");
   const fTags = $("fTags");
   const typePicker = $("typePicker");
-  const aiHint = $("aiHint");
   const deleteBtn = $("deleteNoteBtn");
   const form = $("noteForm");
 
@@ -660,7 +589,6 @@
     editingType = note ? note.type : "conocimiento";
     renderTypePicker();
     deleteBtn.classList.toggle("hidden", !note);
-    aiHint.textContent = "Sugiere tipo y etiquetas a partir del texto.";
     modal.classList.remove("hidden");
     fTitle.focus();
   }
@@ -733,33 +661,6 @@
     save();
     closeModal();
     render();
-  });
-
-  $("aiSuggestBtn").addEventListener("click", () => {
-    const text = (fTitle.value + " " + fContent.value).trim();
-    if (!text) {
-      aiHint.textContent = "Escribe un título o contenido primero.";
-      return;
-    }
-    const suggestion = suggestMeta(text);
-    editingType = suggestion.type;
-    renderTypePicker();
-
-    const existing = parseTags(fTags.value);
-    const merged = [...existing];
-    suggestion.tags.forEach((t) => {
-      if (!merged.includes(t)) merged.push(t);
-    });
-    fTags.value = merged.join(", ");
-
-    const typeLabel = TYPES[suggestion.type].label;
-    aiHint.textContent =
-      "Sugerencia aplicada: tipo " +
-      typeLabel +
-      (suggestion.tags.length
-        ? " · etiquetas: " + suggestion.tags.map((t) => "#" + t).join(" ")
-        : "") +
-      ".";
   });
 
   // Cerrar modal
@@ -835,7 +736,7 @@
     }
   });
 
-  // Botón "abrir" dentro de la respuesta IA y de conexiones.
+  // Botón "abrir" dentro de las notas relacionadas.
   document.addEventListener("click", (e) => {
     const openBtn = e.target.closest("[data-open]");
     if (openBtn) {
