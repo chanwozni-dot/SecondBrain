@@ -34,10 +34,37 @@ La app arranca con 5 notas de ejemplo. Puedes editarlas o borrarlas y crear las 
 ## Estructura
 
 ```
-index.html   Interfaz: barra lateral, búsqueda, notas y editor
-styles.css   Tema oscuro adaptable a móvil
-app.js       Almacenamiento, búsqueda, relaciones y lógica de la interfaz
+index.html                 Interfaz: barra lateral, búsqueda, notas y editor
+styles.css                 Tema oscuro adaptable a móvil
+app.js                     Almacenamiento, búsqueda, relaciones y lógica de la interfaz
+package.json               Nombre, versión y órdenes del proyecto
+scripts/verify.mjs         Verificación automática del proyecto
+.github/workflows/ci.yml   Revisión automática en GitHub Actions
+docs/ARQUITECTURA.md       Cómo está hecho el proyecto por dentro
+CONTRIBUTING.md            Guía para contribuir
+CHANGELOG.md               Historial de versiones
+LICENSE                    Licencia MIT
 ```
+
+## Verificación
+
+El proyecto no tiene dependencias externas. Para revisarlo antes de enviar cambios:
+
+```bash
+npm test
+```
+
+La revisión comprueba que existan los archivos necesarios, que `app.js` tenga sintaxis válida, que el HTML referencie archivos reales y que no vuelvan las funciones de IA.
+
+## Más documentación
+
+- [Arquitectura](docs/ARQUITECTURA.md): cómo funciona la app por dentro.
+- [Cómo contribuir](CONTRIBUTING.md): reglas y pasos para enviar cambios.
+- [Registro de cambios](CHANGELOG.md): qué cambió en cada versión.
+
+## Licencia
+
+MIT. Consulta [LICENSE](LICENSE).
 
 ## Límites
 
