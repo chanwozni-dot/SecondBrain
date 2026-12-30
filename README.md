@@ -1,16 +1,15 @@
 # SecondBrain 🧠
 
-**Segundo cerebro:** una IA que organiza tus conocimientos, ideas, investigaciones y proyectos en una memoria consultable.
+**Organizador de todo:** guarda y ordena tus conocimientos, ideas, investigaciones y proyectos en una memoria consultable.
 
-Aplicación web que guarda tus notas en tu propio navegador y las organiza automáticamente con búsqueda inteligente, etiquetas sugeridas y conexiones entre notas. No necesita servidor, cuenta ni clave de API.
+Aplicación web que guarda tus notas en tu propio navegador y las organiza por tipo, etiquetas y temas en común. No necesita servidor, cuenta, clave de API ni inteligencia artificial.
 
 ## Qué hace
 
 - **Guarda notas** de cuatro tipos: 💡 Idea, 📚 Conocimiento, 🔬 Investigación y 🚀 Proyecto.
-- **Pregunta a tu memoria:** escribe «¿qué sé sobre energía solar?» y la app busca en tus notas por relevancia, muestra la mejor frase de cada nota y cita la fuente.
-- **Organiza con IA local:** el botón «✨ Analizar con IA» sugiere el tipo de nota y etiquetas a partir del texto.
-- **Conexiones entre notas:** calcula qué notas son parecidas y muestra los temas en común.
+- **Busca en tus notas:** escribe una o varias palabras y la app ordena los resultados por relevancia y resalta las coincidencias.
 - **Etiquetas y filtros:** navega por tipo o por etiqueta desde la barra lateral.
+- **Notas relacionadas:** muestra qué notas comparten temas y enlaza unas con otras.
 - **Datos locales:** todo se guarda en `localStorage`. Tu información no sale del navegador.
 
 ## Cómo usarlo
@@ -22,30 +21,25 @@ Aplicación web que guarda tus notas en tu propio navegador y las organiza autom
    ```
    y entrar a `http://localhost:3000`.
 2. Pulsa «＋ Nueva nota», escribe tu idea y guarda.
-3. Usa la barra de búsqueda para hacer preguntas sobre tus notas.
-4. Mira «🔗 Conexiones» para descubrir relaciones entre tus notas.
+3. Usa la barra de búsqueda para encontrar notas.
+4. Mira «🔗 Relacionadas» para descubrir relaciones entre tus notas.
 
 La app arranca con 5 notas de ejemplo. Puedes editarlas o borrarlas y crear las tuyas.
 
-## Cómo funciona la «IA»
-
-Es una IA local, sin servicios externos:
+## Cómo funciona la búsqueda
 
 - **Búsqueda:** tokeniza el texto, quita palabras vacías (español e inglés), pondera las palabras por frecuencia e importancia (TF-IDF), busca prefijos y frases exactas, y ordena los resultados.
-- **Respuesta:** elige las frases de las notas mejor puntuadas y las muestra como respuesta con su fuente.
-- **Clasificación y etiquetas:** reglas por palabras clave y palabras más frecuentes del texto.
-- **Conexiones:** similitud coseno entre los vectores TF-IDF de cada nota.
+- **Relacionadas:** compara el texto y las etiquetas de cada nota y muestra las parejas con más temas en común.
 
 ## Estructura
 
 ```
 index.html   Interfaz: barra lateral, búsqueda, notas y editor
 styles.css   Tema oscuro adaptable a móvil
-app.js       Almacenamiento, búsqueda, IA local y lógica de la interfaz
+app.js       Almacenamiento, búsqueda, relaciones y lógica de la interfaz
 ```
 
 ## Límites
 
 - Los datos viven en este navegador. Si borras los datos del sitio, se pierden. Para respaldarlos, copia el contenido de `localStorage` (clave `secondbrain.notes.v1`).
-- La IA local es rápida y privada, pero no es un modelo de lenguaje: responde con frases de tus notas, no inventa texto nuevo.
-- Para respuestas generativas o búsqueda semántica real se puede conectar después un modelo con clave de API.
+- No usa inteligencia artificial: solo ordena y busca el texto que tú escribes.
