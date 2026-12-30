@@ -23,6 +23,7 @@ const jsFiles = [
   "js/data.js",
   "js/utils.js",
   "js/store.js",
+  "js/backup.js",
   "js/search.js",
   "js/relations.js",
   "js/views.js",
@@ -127,7 +128,12 @@ const forbidden = [
   "buildAnswer",
 ];
 if (html) {
-  const allSource = html + "\n" + jsFiles.map(read).join("\n");
+  const allSource =
+    html +
+    "\n" +
+    jsFiles
+      .map(read)
+      .join("\n");
   for (const word of forbidden) {
     if (allSource.includes(word)) {
       fail("El proyecto no debe incluir funciones de IA: " + word);
