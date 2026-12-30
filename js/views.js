@@ -18,8 +18,10 @@
   function renderSidebar() {
     const notes = SB.getNotes();
     const total = notes.length;
+    const pinnedCount = notes.filter((n) => n.pinned).length;
     const items = [
       { key: "all", icon: "🗂️", label: "Todas las notas", count: total },
+      { key: "pinned", icon: "📌", label: "Fijadas", count: pinnedCount },
       { key: "connections", icon: "🔗", label: "Relacionadas", count: null },
       ...Object.entries(TYPES).map(([key, t]) => ({
         key,
@@ -33,7 +35,11 @@
       .map((it) => {
         const active =
           (it.key === "connections" && state.mode === "connections") ||
-          (it.key === state.type && state.mode === "notes" && !state.tag && !state.query);
+          (it.key !== "connections" &&
+            it.key === state.type &&
+            state.mode === "notes" &&
+            !state.tag &&
+            !state.query);
         return (
           '<button type="button" class="nav-item' +
           (active ? " active" : "") +
@@ -73,17 +79,20 @@
               "</span></button>"
           )
           .join("")
-      : '<span class="ai-hint">Aún no hay etiquetas.</span>';
+      : '<span class="hint">Aún no hay etiquetas.</span>';
   }
 
   function noteCardHtml(n, matched, showHighlight) {
     const t = TYPES[n.type] || TYPES.conocimiento;
     const excerpt = SB.bestSnippet(n, matched || [], showHighlight);
+    const pinned = Boolean(n.pinned);
     const tagsHtml = (n.tags || [])
       .map((tag) => '<span class="note-tag">#' + escapeHtml(tag) + "</span>")
       .join("");
     return (
-      '<article class="note-card" data-id="' +
+      '<article class="note-card' +
+      (pinned ? " pinned" : "") +
+      '" data-id="' +
       escapeHtml(n.id) +
       '" tabindex="0" role="button" aria-label="Abrir nota: ' +
       escapeHtml(n.title) +
@@ -94,9 +103,19 @@
       t.icon +
       " " +
       t.label +
-      '</span><span class="note-date">' +
+      '</span><span class="note-actions">' +
+      '<button type="button" class="pin-btn' +
+      (pinned ? " on" : "") +
+      '" data-pin="' +
+      escapeHtml(n.id) +
+      '" aria-label="' +
+      (pinned ? "Quitar de fijadas" : "Fijar nota") +
+      '" title="' +
+      (pinned ? "Quitar de fijadas" : "Fijar arriba") +
+      '">📌</button>' +
+      '<span class="note-date">' +
       formatDate(n.updatedAt || n.createdAt) +
-      "</span></div>" +
+      "</span></span></div>" +
       "<h3>" +
       escapeHtml(n.title) +
       "</h3>" +
@@ -125,6 +144,9 @@
       if (state.tag) {
         list = list.filter((n) => (n.tags || []).includes(state.tag));
         title = "Etiqueta: #" + state.tag;
+      } else if (state.type === "pinned") {
+        list = list.filter((n) => n.pinned);
+        title = "📌 Notas fijadas";
       } else if (state.type !== "all") {
         const t = TYPES[state.type];
         list = list.filter((n) => n.type === state.type);
@@ -134,9 +156,14 @@
       }
     }
 
-    list = list.slice().sort(
-      (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)
-    );
+    list = list.slice().sort((a, b) => {
+      if (!state.query) {
+        const pa = a.pinned ? 1 : 0;
+        const pb = b.pinned ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+      }
+      return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+    });
 
     viewTitleEl.textContent = title;
     viewCountEl.textContent =
@@ -146,12 +173,16 @@
     connEl.classList.add("hidden");
 
     if (!list.length) {
-      gridEl.innerHTML =
-        '<div class="empty"><span class="big">🗂️</span>' +
-        (state.query
-          ? "No encontré notas con esas palabras. Prueba con otras o crea una nota nueva."
-          : "No hay notas aquí todavía. Crea tu primera nota para empezar a organizar todo.") +
-        "</div>";
+      let message =
+        "No hay notas aquí todavía. Crea tu primera nota para empezar a organizar todo.";
+      if (state.query) {
+        message =
+          "No encontré notas con esas palabras. Prueba con otras o crea una nota nueva.";
+      } else if (state.type === "pinned") {
+        message =
+          "No tienes notas fijadas. Pulsa 📌 en una nota para fijarla arriba.";
+      }
+      gridEl.innerHTML = '<div class="empty"><span class="big">🗂️</span>' + message + "</div>";
       return;
     }
 

@@ -29,6 +29,18 @@
         <div class="tag-list" id="tagList"></div>
       </div>
 
+      <div class="side-block">
+        <h3 class="side-title">Copia de seguridad</h3>
+        <div class="backup-row">
+          <button type="button" id="exportBtn" class="side-btn">⬇️ Exportar</button>
+          <button type="button" id="importBtn" class="side-btn">⬆️ Importar</button>
+        </div>
+        <input id="importFile" class="hidden" type="file" accept=".json,application/json" />
+        <p id="backupStatus" class="hint" aria-live="polite"></p>
+      </div>
+
+      <p class="side-keys">Atajos: Ctrl+K buscar · N nueva nota · / buscar · Esc cerrar</p>
+
       <div class="side-foot">
         <span class="dot"></span> Datos guardados en tu navegador
       </div>
@@ -80,12 +92,18 @@
       <label class="field">
         <span>Contenido</span>
         <textarea id="fContent" rows="7" placeholder="Escribe aquí tu idea, apunte, investigación o plan…" required></textarea>
+        <span id="wordCount" class="word-count"></span>
       </label>
 
       <label class="field">
         <span>Etiquetas (separadas por coma)</span>
         <input id="fTags" type="text" placeholder="producto, notas, casa" />
       </label>
+
+      <div class="field">
+        <span>Fijar</span>
+        <button type="button" id="pinToggle" class="pin-toggle" aria-pressed="false">📌 Fijar nota</button>
+      </div>
 
       <div class="modal-foot">
         <button type="button" class="danger-btn hidden" id="deleteNoteBtn">Eliminar</button>
@@ -99,6 +117,7 @@
   <script src="js/data.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/backup.js"></script>
   <script src="js/search.js"></script>
   <script src="js/relations.js"></script>
   <script src="js/views.js"></script>
